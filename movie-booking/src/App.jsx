@@ -8,6 +8,7 @@ let globalCounter = 0;
 function App() {
   const [bookings, setBookings] = useState([]);
   const [searchSeat, setSearchSeat] = useState("");
+  const [editBooking,setEditBooking] = useState(null)
   const handleAddBooking = (name, seat) => {
     const isBooked = bookings.some((booked) => {
       return booked.seat === seat;
@@ -35,12 +36,47 @@ function App() {
   });
   let totalBooking = bookings.length;
    const displayBookings=  searchSeat ? filteredBookings : bookings;
+   const handleDeleteBooking = (bookingId)=>{
+    setBookings((prevBookings)=>{
+      return prevBookings.filter((item)=>{
+        return item.id !== bookingId
+      })
+    })
+   }
+   const handleEditBooking = (bookingId)=>{
+    const edit = bookings.find((item)=>item.id===bookingId)
+    console.log(edit)
+    setEditBooking(edit)
+   }
+   const handleUpdateBooking=(bookingId, name, seat)=>{
+    const checkBook = bookings.some((booked) => {
+  return booked.seat === seat && booked.id !== bookingId;
+});
+  if(checkBook){
+    return alert("Seat is already occupied")
+  }else{
+    setBookings((prevBookings) => {
+    return prevBookings.map((item) => {
+      if (item.id === bookingId) {
+        return {
+          ...item,
+          name: name,
+          seat: seat,
+        };
+      }
+
+      return item;
+    });
+  });
+  setEditBooking(null);
+}
+   }
   return (
     <div>
        <h3>Movie Booking</h3>
        <span>Total Booking :{totalBooking}</span><br></br>
       <SearchSlot onSearch={searchHandler} />
-      <BookingForm onAddBooking={handleAddBooking} />
+      <BookingForm onAddBooking={handleAddBooking} editBooking={editBooking} onUpdateBooking={handleUpdateBooking} />
       
         {/* {searchSeat
           ? filteredBookings.map((filterItem) => {
@@ -58,7 +94,7 @@ function App() {
               );
             })} */}
            
-            <BookingList bookings={displayBookings} />
+            <BookingList bookings={displayBookings}  onDeleteBooking={handleDeleteBooking} onEditBooking={handleEditBooking} />
     </div>
   );
 }
